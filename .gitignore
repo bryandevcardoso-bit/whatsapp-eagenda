@@ -1,0 +1,19 @@
+node_modules/
+out/
+dist/
+release/
+*.log
+*.tsbuildinfo
+
+# Sessão do WhatsApp Web (NUNCA versionar — contém as credenciais da conta)
+.wwebjs_auth/
+.wwebjs_cache/
+session/
+
+# Dados de configuração locais
+config/
+*.local
+
+# Sistema
+.DS_Store
+Thumbs.db
