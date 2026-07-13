@@ -3,240 +3,278 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Assistente de Agendamentos no WhatsApp × eAgenda</title>
+    <title>Assistente de Agendamentos — WhatsApp × eAgenda</title>
     <meta
       name="description"
-      content="Conecte o WhatsApp da sua empresa ao eAgenda e atenda agendamentos com um bot — sem pagar por conversa da API Oficial da Meta. Projeto open source."
+      content="Conecte o WhatsApp da sua empresa ao eAgenda e atenda agendamentos automaticamente — sem pagar por conversa da API Oficial da Meta. Projeto open source."
     />
     <style>
       :root {
-        --bg: #0b141a;
-        --panel: #111b21;
-        --panel-2: #1a262e;
-        --border: #22333c;
-        --text: #e9edef;
-        --text-dim: #8696a0;
-        --accent: #00a884;
-        --accent-2: #06cf9c;
-        --danger: #f15c3f;
-        --radius: 16px;
-        --max: 1080px;
+        --bg: #ffffff;
+        --soft: #f6f7f9;
+        --soft-2: #eef0f3;
+        --text: #101a20;
+        --dim: #5a6b75;
+        --line: #e5e8ec;
+        --accent: #0a8f6e;
+        --accent-ink: #ffffff;
+        --wa-bubble: #d9fdd3;
+        --wa-canvas: #efeae2;
+        --amber-bg: #fff8ec;
+        --amber-line: #f0d9a8;
+        --amber-ink: #8a5a00;
+        --maxw: 1080px;
       }
       * { box-sizing: border-box; margin: 0; padding: 0; }
       html { scroll-behavior: smooth; }
       body {
-        font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        background: var(--bg);
+        font-family: "Inter", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         color: var(--text);
-        line-height: 1.6;
+        background: var(--bg);
+        line-height: 1.62;
         -webkit-font-smoothing: antialiased;
       }
-      a { color: var(--accent-2); text-decoration: none; }
-      .wrap { max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+      a { color: inherit; text-decoration: none; }
+      .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+      svg.ic { width: 20px; height: 20px; stroke-width: 2; }
+
+      /* ---- Nav ---- */
+      nav {
+        position: sticky; top: 0; z-index: 20;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      nav .row { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+      .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; }
+      .logo .mark {
+        width: 30px; height: 30px; border-radius: 8px;
+        background: var(--accent); color: #fff;
+        display: grid; place-items: center;
+      }
+      .logo .mark svg { width: 18px; height: 18px; }
+      nav .links { display: flex; align-items: center; gap: 8px; }
+
       .btn {
-        display: inline-block;
-        padding: 13px 22px;
-        border-radius: 12px;
-        font-weight: 700;
-        font-size: 15px;
-        border: 1.5px solid var(--border);
-        color: var(--text);
-        background: var(--panel-2);
-        transition: transform 0.12s ease, background 0.15s ease;
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 10px 16px; border-radius: 9px;
+        font-weight: 600; font-size: 14.5px;
+        border: 1px solid var(--line); background: var(--bg); color: var(--text);
+        cursor: pointer; transition: background 0.15s, border-color 0.15s;
       }
-      .btn:hover { transform: translateY(-2px); }
-      .btn.primary {
-        background: linear-gradient(135deg, var(--accent), var(--accent-2));
-        border-color: transparent;
-        color: #062019;
-      }
-      .tag {
-        display: inline-block;
-        font-size: 12.5px;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: var(--accent-2);
-        background: rgba(6, 207, 156, 0.12);
-        border: 1px solid rgba(6, 207, 156, 0.25);
-        padding: 5px 12px;
-        border-radius: 20px;
-      }
+      .btn:hover { background: var(--soft); }
+      .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+      .btn.primary:hover { background: #087a5e; }
+      .btn.ghost { border-color: transparent; }
+      .btn svg { width: 17px; height: 17px; }
 
-      /* Hero */
-      header.hero {
-        background: radial-gradient(1100px 500px at 70% -10%, rgba(0, 168, 132, 0.18), transparent),
-          var(--bg);
-        border-bottom: 1px solid var(--border);
-        padding: 70px 0 64px;
+      /* ---- Hero ---- */
+      .hero { padding: 72px 0 40px; }
+      .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
+      .eyebrow {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-size: 13px; font-weight: 600; color: var(--accent);
+        background: #e9f6f1; border: 1px solid #cfe9e0; padding: 5px 11px; border-radius: 999px;
       }
-      .hero h1 {
-        font-size: clamp(30px, 5vw, 50px);
-        line-height: 1.1;
-        font-weight: 800;
-        margin: 18px 0 16px;
-        letter-spacing: -0.02em;
+      .eyebrow svg { width: 15px; height: 15px; }
+      h1 {
+        font-size: clamp(31px, 4.6vw, 46px); line-height: 1.08;
+        letter-spacing: -0.025em; font-weight: 800; margin: 18px 0 16px;
       }
-      .hero h1 span { color: var(--accent-2); }
-      .hero p.lead {
-        font-size: clamp(16px, 2.2vw, 20px);
-        color: var(--text-dim);
-        max-width: 660px;
-      }
-      .hero .cta { margin-top: 30px; display: flex; gap: 14px; flex-wrap: wrap; }
+      .hero p.lead { font-size: 18px; color: var(--dim); max-width: 540px; }
+      .hero .cta { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+      .hero .note { margin-top: 16px; font-size: 13px; color: var(--dim); }
 
-      section { padding: 62px 0; border-bottom: 1px solid var(--border); }
-      section h2 {
-        font-size: clamp(24px, 3.4vw, 34px);
-        font-weight: 800;
-        letter-spacing: -0.01em;
-        margin-bottom: 10px;
+      /* ---- Chat mock (produto real, não genérico) ---- */
+      .phone {
+        background: var(--wa-canvas);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 16px 14px;
+        box-shadow: 0 20px 50px -24px rgba(16, 26, 32, 0.4);
       }
-      section .sub { color: var(--text-dim); max-width: 680px; margin-bottom: 34px; font-size: 16.5px; }
-
-      .grid { display: grid; gap: 18px; }
-      .cols-2 { grid-template-columns: repeat(2, 1fr); }
-      .cols-3 { grid-template-columns: repeat(3, 1fr); }
-      @media (max-width: 820px) { .cols-2, .cols-3 { grid-template-columns: 1fr; } }
-
-      .card {
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 24px;
+      .phone .bar {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--accent); color: #fff;
+        margin: -16px -14px 14px; padding: 12px 14px; border-radius: 18px 18px 0 0;
       }
-      .card .ico { font-size: 26px; margin-bottom: 10px; }
-      .card h3 { font-size: 18px; margin-bottom: 6px; }
-      .card p { color: var(--text-dim); font-size: 15px; }
+      .phone .bar .av { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.25); display: grid; place-items: center; }
+      .phone .bar .av svg { width: 17px; height: 17px; }
+      .phone .bar b { font-size: 14.5px; }
+      .phone .bar small { display: block; font-size: 11.5px; opacity: 0.85; }
+      .msg { max-width: 82%; padding: 8px 11px; border-radius: 10px; font-size: 14px; margin-bottom: 9px; box-shadow: 0 1px 1px rgba(0,0,0,0.05); }
+      .msg.in { background: #fff; border-top-left-radius: 3px; }
+      .msg.out { background: var(--wa-bubble); margin-left: auto; border-top-right-radius: 3px; }
+      .msg .t { display: block; text-align: right; font-size: 10.5px; color: #667781; margin-top: 2px; }
 
-      /* Problema (destaque de custo) */
-      .cost {
-        background: linear-gradient(135deg, rgba(241, 92, 63, 0.12), rgba(241, 92, 63, 0.04));
-        border-color: rgba(241, 92, 63, 0.3);
+      /* ---- Sections ---- */
+      section { padding: 66px 0; }
+      section + section { border-top: 1px solid var(--line); }
+      .band { background: var(--soft); }
+      .head { max-width: 620px; margin-bottom: 36px; }
+      .head h2 { font-size: clamp(24px, 3.2vw, 32px); letter-spacing: -0.02em; font-weight: 800; }
+      .head p { color: var(--dim); margin-top: 8px; font-size: 16.5px; }
+
+      .grid { display: grid; gap: 20px; }
+      .g3 { grid-template-columns: repeat(3, 1fr); }
+      .g2 { grid-template-columns: repeat(2, 1fr); }
+
+      .feat { }
+      .feat .ib {
+        width: 40px; height: 40px; border-radius: 10px;
+        background: #e9f6f1; color: var(--accent);
+        display: grid; place-items: center; margin-bottom: 13px;
       }
-      .cost h3 { color: #ff8a70; }
+      .feat .ib svg { width: 21px; height: 21px; }
+      .feat h3 { font-size: 16.5px; margin-bottom: 4px; }
+      .feat p { color: var(--dim); font-size: 14.5px; }
 
-      /* Passos */
-      .steps { counter-reset: step; }
-      .step { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 18px; }
-      .step .n {
-        counter-increment: step;
-        flex: none;
-        width: 40px; height: 40px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, var(--accent), var(--accent-2));
-        color: #062019;
-        font-weight: 800;
-        display: flex; align-items: center; justify-content: center;
+      /* problema: destaque de custo */
+      .cost .ib { background: #fdece8; color: #c8442a; }
+
+      /* passos */
+      .steps { counter-reset: s; display: grid; gap: 22px; max-width: 720px; }
+      .stp { display: flex; gap: 16px; }
+      .stp .n {
+        counter-increment: s; flex: none;
+        width: 32px; height: 32px; border-radius: 8px;
+        border: 1px solid var(--line); background: var(--bg);
+        font-weight: 700; font-size: 15px; color: var(--accent);
+        display: grid; place-items: center;
       }
-      .step .n::before { content: counter(step); }
+      .stp .n::before { content: counter(s); }
+      .stp h3 { font-size: 16.5px; }
+      .stp p { color: var(--dim); font-size: 14.5px; }
 
-      /* Preços / serviços */
-      .plan {
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 28px;
-        display: flex; flex-direction: column;
-      }
-      .plan.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-      .plan h3 { font-size: 20px; margin-bottom: 4px; }
-      .plan .price { font-size: 26px; font-weight: 800; margin: 6px 0 4px; }
-      .plan .price small { font-size: 14px; color: var(--text-dim); font-weight: 600; }
-      .plan ul { list-style: none; margin: 16px 0 22px; }
-      .plan li { padding: 7px 0 7px 26px; position: relative; color: var(--text-dim); }
-      .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--accent-2); font-weight: 800; }
-      .plan .btn { margin-top: auto; text-align: center; }
+      /* serviços */
+      .plan { border: 1px solid var(--line); border-radius: 14px; padding: 26px; background: var(--bg); display: flex; flex-direction: column; }
+      .plan.hi { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+      .plan .k { font-size: 13px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+      .plan .p { font-size: 24px; font-weight: 800; margin: 8px 0 2px; }
+      .plan .p small { font-size: 14px; color: var(--dim); font-weight: 600; }
+      .plan ul { list-style: none; margin: 16px 0 22px; display: grid; gap: 9px; }
+      .plan li { display: flex; gap: 9px; color: var(--dim); font-size: 14.5px; }
+      .plan li svg { width: 18px; height: 18px; color: var(--accent); flex: none; margin-top: 3px; }
+      .plan .btn { margin-top: auto; justify-content: center; }
 
-      /* Aviso */
+      /* aviso */
       .warn {
-        background: rgba(241, 92, 63, 0.08);
-        border: 1px solid rgba(241, 92, 63, 0.35);
-        border-radius: var(--radius);
-        padding: 22px 24px;
+        display: flex; gap: 14px;
+        background: var(--amber-bg); border: 1px solid var(--amber-line);
+        border-radius: 14px; padding: 20px 22px;
       }
-      .warn h3 { color: #ff8a70; margin-bottom: 8px; }
-      .warn p { color: #f3c9c1; font-size: 14.5px; }
+      .warn svg { width: 24px; height: 24px; color: var(--amber-ink); flex: none; margin-top: 2px; }
+      .warn h3 { color: var(--amber-ink); font-size: 16px; margin-bottom: 4px; }
+      .warn p { color: #7a5a1e; font-size: 14px; }
 
-      footer { padding: 40px 0 60px; color: var(--text-dim); font-size: 14px; }
-      footer a { font-weight: 700; }
-      .foot-row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      footer { border-top: 1px solid var(--line); padding: 30px 0 50px; }
+      footer .row { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; color: var(--dim); font-size: 14px; }
+      footer a { font-weight: 600; color: var(--accent); }
+
+      @media (max-width: 860px) {
+        .hero-grid { grid-template-columns: 1fr; gap: 34px; }
+        .g3, .g2 { grid-template-columns: 1fr; }
+        nav .links .hide { display: none; }
+      }
     </style>
   </head>
   <body>
+    <nav>
+      <div class="wrap row">
+        <div class="logo">
+          <span class="mark"><i data-lucide="calendar-check"></i></span>
+          Assistente · WhatsApp × eAgenda
+        </div>
+        <div class="links">
+          <a class="btn ghost hide" href="#como">Como funciona</a>
+          <a class="btn ghost hide" href="#servicos">Serviços</a>
+          <a class="btn" href="https://github.com/bryandevcardoso-bit/whatsapp-eagenda"><i data-lucide="github"></i> GitHub</a>
+        </div>
+      </div>
+    </nav>
+
     <header class="hero">
-      <div class="wrap">
-        <span class="tag">Open source · WhatsApp × eAgenda</span>
-        <h1>Atenda agendamentos no <span>WhatsApp da sua empresa</span> — sem pagar por conversa.</h1>
-        <p class="lead">
-          Um assistente que conecta o <strong>seu próprio número</strong> de WhatsApp ao eAgenda e
-          conversa com seus clientes para <strong>marcar, remarcar, cancelar, confirmar e lembrar</strong>
-          horários. Sem a tarifa por conversa da API Oficial da Meta.
-        </p>
-        <div class="cta">
-          <a class="btn primary" href="https://github.com/bryandevcardoso-bit/whatsapp-eagenda">Ver no GitHub</a>
-          <a class="btn" href="#servicos">Quero ajuda para instalar</a>
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow"><i data-lucide="badge-check"></i> Open source · Windows</span>
+          <h1>Agendamentos pelo WhatsApp da sua empresa — sem pagar por conversa.</h1>
+          <p class="lead">
+            Um assistente que usa o <strong>seu próprio número</strong> para marcar, remarcar, cancelar,
+            confirmar e lembrar horários direto no eAgenda. Sem a tarifa por conversa da API Oficial da Meta.
+          </p>
+          <div class="cta">
+            <a class="btn primary" href="https://github.com/bryandevcardoso-bit/whatsapp-eagenda"><i data-lucide="download"></i> Baixar no GitHub</a>
+            <a class="btn" href="#servicos"><i data-lucide="life-buoy"></i> Quero ajuda para instalar</a>
+          </div>
+          <p class="note">Roda na sua máquina. Seu token e chaves ficam criptografados localmente.</p>
+        </div>
+
+        <div class="phone" aria-hidden="true">
+          <div class="bar">
+            <span class="av"><i data-lucide="user-round"></i></span>
+            <div><b>Clínica Bem Estar</b><small>online</small></div>
+          </div>
+          <div class="msg in">Oi, queria marcar uma consulta pra quinta</div>
+          <div class="msg out">Claro! Quinta (16/07) tem estes horários: 9h, 10h e 14h. Qual prefere?<span class="t">09:41</span></div>
+          <div class="msg in">Pode ser 10h</div>
+          <div class="msg out">Prontinho ✅ Agendado para 16/07 às 10:00.<br />Recibo: minhaagenda…/vgs/8f2a<span class="t">09:41</span></div>
         </div>
       </div>
     </header>
 
     <!-- PROBLEMA -->
-    <section id="problema">
+    <section class="band">
       <div class="wrap">
-        <h2>O problema hoje</h2>
-        <p class="sub">
-          As notificações e o atendimento por WhatsApp normalmente dependem da API Oficial da Meta —
-          e isso traz custo e limitações que crescem junto com o seu movimento.
-        </p>
-        <div class="grid cols-3">
-          <div class="card cost">
-            <div class="ico">💸</div>
+        <div class="head">
+          <h2>Por que isso importa agora</h2>
+          <p>Atender por WhatsApp costuma depender da API Oficial da Meta — com custo e limitações que crescem junto com o movimento.</p>
+        </div>
+        <div class="grid g3">
+          <div class="feat cost">
+            <div class="ib"><i data-lucide="coins"></i></div>
             <h3>Custo por conversa</h3>
-            <p>A API Oficial da Meta cobra por conversa/notificação. Quanto mais você agenda e lembra, mais paga.</p>
+            <p>A API Oficial cobra por conversa/notificação. Quanto mais você agenda e lembra, mais paga.</p>
           </div>
-          <div class="card">
-            <div class="ico">📵</div>
+          <div class="feat">
+            <div class="ib"><i data-lucide="smartphone"></i></div>
             <h3>Número que não é o seu</h3>
-            <p>As mensagens saem por um número da plataforma. O cliente estranha um canal novo só para avisos.</p>
+            <p>As mensagens saem por um número da plataforma. O cliente estranha um canal só para avisos.</p>
           </div>
-          <div class="card">
-            <div class="ico">🤖</div>
-            <h3>Sem atendimento inteligente</h3>
-            <p>O número da plataforma não conduz uma conversa de agendamento de ponta a ponta.</p>
+          <div class="feat">
+            <div class="ib"><i data-lucide="message-square-off"></i></div>
+            <h3>Sem conversa de verdade</h3>
+            <p>O número da plataforma não conduz um agendamento de ponta a ponta.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- SOLUÇÃO -->
-    <section id="solucao">
+    <section>
       <div class="wrap">
-        <h2>A proposta</h2>
-        <p class="sub">
-          Um aplicativo desktop (Windows) que usa o <strong>WhatsApp Web do próprio número da empresa</strong>.
-          Um bot recebe as mensagens, entende quando é sobre agendamento e resolve tudo pela API do eAgenda —
-          opcionalmente com IA para deixar a conversa natural.
-        </p>
-        <div class="grid cols-3">
-          <div class="card"><div class="ico">📅</div><h3>Agenda de verdade</h3><p>Consulta horários, agenda, remarca, cancela e confirma direto no eAgenda.</p></div>
-          <div class="card"><div class="ico">🧠</div><h3>IA opcional</h3><p>Com uma chave da OpenAI, o bot entende linguagem natural e até áudios. Sem ela, funciona por menu.</p></div>
-          <div class="card"><div class="ico">🔔</div><h3>Lembretes</h3><p>Envia lembretes e pedidos de confirmação automáticos pelo seu número.</p></div>
-          <div class="card"><div class="ico">🎧</div><h3>Entende áudio</h3><p>Transcreve mensagens de voz do cliente (com IA) e responde normalmente.</p></div>
-          <div class="card"><div class="ico">🔒</div><h3>Seus dados, sua máquina</h3><p>Token e chaves ficam criptografados localmente. Nada de servidor de terceiros obrigatório.</p></div>
-          <div class="card"><div class="ico">💬</div><h3>Formatado pro WhatsApp</h3><p>Mensagens claras, com links de recibo e o número real do cliente.</p></div>
+        <div class="head">
+          <h2>A proposta</h2>
+          <p>Um app desktop que usa o WhatsApp Web do próprio número da empresa. O bot entende o pedido e resolve tudo pela API do eAgenda — com IA opcional.</p>
+        </div>
+        <div class="grid g3">
+          <div class="feat"><div class="ib"><i data-lucide="calendar-check"></i></div><h3>Agenda de verdade</h3><p>Consulta horários, agenda, remarca, cancela e confirma no eAgenda.</p></div>
+          <div class="feat"><div class="ib"><i data-lucide="sparkles"></i></div><h3>IA opcional</h3><p>Com uma chave da OpenAI, entende linguagem natural. Sem ela, funciona por menu.</p></div>
+          <div class="feat"><div class="ib"><i data-lucide="bell"></i></div><h3>Lembretes</h3><p>Lembretes e pedidos de confirmação automáticos pelo seu número.</p></div>
+          <div class="feat"><div class="ib"><i data-lucide="mic"></i></div><h3>Entende áudio</h3><p>Transcreve mensagens de voz do cliente (com IA) e responde normalmente.</p></div>
+          <div class="feat"><div class="ib"><i data-lucide="shield-check"></i></div><h3>Dados na sua máquina</h3><p>Token e chaves criptografados localmente. Sem servidor de terceiros obrigatório.</p></div>
+          <div class="feat"><div class="ib"><i data-lucide="message-circle"></i></div><h3>Feito pro WhatsApp</h3><p>Mensagens claras, com link de recibo e o número real do cliente.</p></div>
         </div>
       </div>
     </section>
 
     <!-- COMO FUNCIONA -->
-    <section id="como">
+    <section id="como" class="band">
       <div class="wrap">
-        <h2>Como funciona</h2>
-        <p class="sub">Em poucos minutos, no seu computador.</p>
+        <div class="head"><h2>Como funciona</h2><p>Em poucos minutos, no seu computador.</p></div>
         <div class="steps">
-          <div class="step"><div class="n"></div><div><h3>Abra o app e leia o QR Code</h3><p>Conecta ao WhatsApp Web do número da sua empresa — a sessão fica salva.</p></div></div>
-          <div class="step"><div class="n"></div><div><h3>Informe o token do eAgenda</h3><p>E, se quiser IA, uma chave da OpenAI (opcional).</p></div></div>
-          <div class="step"><div class="n"></div><div><h3>Ligue o atendimento automático</h3><p>Pronto: o bot passa a responder e a agendar pelo seu número.</p></div></div>
+          <div class="stp"><span class="n"></span><div><h3>Leia o QR Code</h3><p>Conecta ao WhatsApp Web do número da empresa — a sessão fica salva.</p></div></div>
+          <div class="stp"><span class="n"></span><div><h3>Informe o token do eAgenda</h3><p>E, se quiser IA, uma chave da OpenAI (opcional).</p></div></div>
+          <div class="stp"><span class="n"></span><div><h3>Ligue o atendimento</h3><p>O bot passa a responder e a agendar pelo seu número.</p></div></div>
         </div>
       </div>
     </section>
@@ -244,61 +282,71 @@
     <!-- SERVIÇOS -->
     <section id="servicos">
       <div class="wrap">
-        <h2>Use grátis ou contrate ajuda</h2>
-        <p class="sub">
-          O projeto é <strong>open source</strong> — você pode baixar, instalar e usar por sua conta,
-          sem custo. Se preferir não se preocupar com a parte técnica, é possível contratar serviços.
-        </p>
-        <div class="grid cols-2">
+        <div class="head">
+          <h2>Use grátis ou contrate ajuda</h2>
+          <p>O projeto é open source e gratuito. Se preferir não cuidar da parte técnica, há serviços opcionais.</p>
+        </div>
+        <div class="grid g2">
           <div class="plan">
-            <h3>Por conta própria</h3>
-            <div class="price">Grátis <small>· open source</small></div>
+            <span class="k">Por conta própria</span>
+            <div class="p">Grátis <small>· open source</small></div>
             <ul>
-              <li>Código completo no GitHub</li>
-              <li>Você instala e configura</li>
-              <li>Roda na sua máquina, com seu número</li>
-              <li>Sem mensalidade</li>
+              <li><i data-lucide="check"></i> Código completo no GitHub</li>
+              <li><i data-lucide="check"></i> Você instala e configura</li>
+              <li><i data-lucide="check"></i> Roda na sua máquina, com seu número</li>
+              <li><i data-lucide="check"></i> Sem mensalidade</li>
             </ul>
-            <a class="btn" href="https://github.com/bryandevcardoso-bit/whatsapp-eagenda">Baixar no GitHub</a>
+            <a class="btn" href="https://github.com/bryandevcardoso-bit/whatsapp-eagenda"><i data-lucide="download"></i> Baixar no GitHub</a>
           </div>
-          <div class="plan featured">
-            <h3>Com o desenvolvedor</h3>
-            <div class="price">Sob orçamento</div>
+          <div class="plan hi">
+            <span class="k">Com o desenvolvedor</span>
+            <div class="p">Sob orçamento</div>
             <ul>
-              <li>Instalação e configuração assistida</li>
-              <li>Hospedagem/execução gerenciada (deixar rodando 24/7)</li>
-              <li>Ajustes e customizações sob medida</li>
-              <li>Suporte para o seu caso</li>
+              <li><i data-lucide="check"></i> Instalação e configuração assistida</li>
+              <li><i data-lucide="check"></i> Hospedagem gerenciada (deixar rodando 24/7)</li>
+              <li><i data-lucide="check"></i> Ajustes e customizações sob medida</li>
+              <li><i data-lucide="check"></i> Suporte para o seu caso</li>
             </ul>
-            <a class="btn primary" href="mailto:SEU-EMAIL@EXEMPLO.COM?subject=Ajuda%20com%20o%20Assistente%20WhatsApp%20x%20eAgenda">Entrar em contato</a>
+            <a class="btn primary" href="mailto:SEU-EMAIL@EXEMPLO.COM?subject=Ajuda%20com%20o%20Assistente%20WhatsApp%20x%20eAgenda"><i data-lucide="mail"></i> Entrar em contato</a>
           </div>
         </div>
       </div>
     </section>
 
     <!-- AVISO -->
-    <section id="aviso">
+    <section class="band">
       <div class="wrap">
         <div class="warn">
-          <h3>⚠️ Aviso importante — leia antes de usar</h3>
-          <p>
-            Esta solução automatiza o <strong>WhatsApp Web</strong>, o que <strong>viola os Termos de
-            Serviço da Meta</strong> e pode levar ao <strong>banimento do número</strong>. É um projeto
-            <strong>educacional</strong> e <strong>open source</strong>, sem vínculo comercial com o eAgenda,
-            sem suporte oficial e sem incentivo de uso. Quem optar por utilizá-lo o faz por sua própria
-            conta e risco. Recomenda-se testar com um número descartável.
-          </p>
+          <i data-lucide="triangle-alert"></i>
+          <div>
+            <h3>Aviso importante — leia antes de usar</h3>
+            <p>
+              Esta solução automatiza o WhatsApp Web, o que <strong>viola os Termos de Serviço da Meta</strong>
+              e pode levar ao <strong>banimento do número</strong>. É um projeto educacional e open source, sem
+              vínculo comercial com o eAgenda, sem suporte oficial e sem incentivo de uso. Quem utilizá-lo o faz
+              por sua própria conta e risco. Recomenda-se testar com um número descartável.
+            </p>
+          </div>
         </div>
       </div>
     </section>
 
     <footer>
-      <div class="wrap foot-row">
+      <div class="wrap row">
         <div>Projeto open source · Licença AGPL-3.0</div>
-        <div>
-          <a href="https://github.com/bryandevcardoso-bit/whatsapp-eagenda">Repositório no GitHub</a>
-        </div>
+        <div><a href="https://github.com/bryandevcardoso-bit/whatsapp-eagenda">Repositório no GitHub →</a></div>
       </div>
     </footer>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script>
+      lucide.createIcons()
+    </script>
   </body>
 </html>
