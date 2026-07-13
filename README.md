@@ -7,6 +7,12 @@ de agendamento e conduza a conversa — sem a API Oficial da Meta.
 O usuário lê um QR Code (WhatsApp Web), informa o **token da API do eAgenda** e,
 opcionalmente, uma **chave da OpenAI** para tornar as respostas mais naturais.
 
+> 🌐 **Página do projeto:** https://bryandevcardoso-bit.github.io/whatsapp-eagenda/
+> — entenda a proposta (e os custos da API Oficial da Meta que ela evita).
+>
+> 💡 **Precisa de ajuda para instalar, hospedar ou customizar?** O projeto é
+> gratuito e open source, mas há serviços pagos opcionais — veja a página acima.
+
 ---
 
 ## ⚠️ Aviso importante — leia antes de usar

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assistente de Agendamentos no WhatsApp × eAgenda</title>
+    <meta
+      name="description"
+      content="Conecte o WhatsApp da sua empresa ao eAgenda e atenda agendamentos com um bot — sem pagar por conversa da API Oficial da Meta. Projeto open source."
+    />
+    <style>
+      :root {
+        --bg: #0b141a;
+        --panel: #111b21;
+        --panel-2: #1a262e;
+        --border: #22333c;
+        --text: #e9edef;
+        --text-dim: #8696a0;
+        --accent: #00a884;
+        --accent-2: #06cf9c;
+        --danger: #f15c3f;
+        --radius: 16px;
+        --max: 1080px;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
+      body {
+        font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: var(--accent-2); text-decoration: none; }
+      .wrap { max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+      .btn {
+        display: inline-block;
+        padding: 13px 22px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        border: 1.5px solid var(--border);
+        color: var(--text);
+        background: var(--panel-2);
+        transition: transform 0.12s ease, background 0.15s ease;
+      }
+      .btn:hover { transform: translateY(-2px); }
+      .btn.primary {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        border-color: transparent;
+        color: #062019;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--accent-2);
+        background: rgba(6, 207, 156, 0.12);
+        border: 1px solid rgba(6, 207, 156, 0.25);
+        padding: 5px 12px;
+        border-radius: 20px;
+      }
+
+      /* Hero */
+      header.hero {
+        background: radial-gradient(1100px 500px at 70% -10%, rgba(0, 168, 132, 0.18), transparent),
+          var(--bg);
+        border-bottom: 1px solid var(--border);
+        padding: 70px 0 64px;
+      }
+      .hero h1 {
+        font-size: clamp(30px, 5vw, 50px);
+        line-height: 1.1;
+        font-weight: 800;
+        margin: 18px 0 16px;
+        letter-spacing: -0.02em;
+      }
+      .hero h1 span { color: var(--accent-2); }
+      .hero p.lead {
+        font-size: clamp(16px, 2.2vw, 20px);
+        color: var(--text-dim);
+        max-width: 660px;
+      }
+      .hero .cta { margin-top: 30px; display: flex; gap: 14px; flex-wrap: wrap; }
+
+      section { padding: 62px 0; border-bottom: 1px solid var(--border); }
+      section h2 {
+        font-size: clamp(24px, 3.4vw, 34px);
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        margin-bottom: 10px;
+      }
+      section .sub { color: var(--text-dim); max-width: 680px; margin-bottom: 34px; font-size: 16.5px; }
+
+      .grid { display: grid; gap: 18px; }
+      .cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .cols-3 { grid-template-columns: repeat(3, 1fr); }
+      @media (max-width: 820px) { .cols-2, .cols-3 { grid-template-columns: 1fr; } }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 24px;
+      }
+      .card .ico { font-size: 26px; margin-bottom: 10px; }
+      .card h3 { font-size: 18px; margin-bottom: 6px; }
+      .card p { color: var(--text-dim); font-size: 15px; }
+
+      /* Problema (destaque de custo) */
+      .cost {
+        background: linear-gradient(135deg, rgba(241, 92, 63, 0.12), rgba(241, 92, 63, 0.04));
+        border-color: rgba(241, 92, 63, 0.3);
+      }
+      .cost h3 { color: #ff8a70; }
+
+      /* Passos */
+      .steps { counter-reset: step; }
+      .step { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 18px; }
+      .step .n {
+        counter-increment: step;
+        flex: none;
+        width: 40px; height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: #062019;
+        font-weight: 800;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .step .n::before { content: counter(step); }
+
+      /* Preços / serviços */
+      .plan {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px;
+        display: flex; flex-direction: column;
+      }
+      .plan.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+      .plan h3 { font-size: 20px; margin-bottom: 4px; }
+      .plan .price { font-size: 26px; font-weight: 800; margin: 6px 0 4px; }
+      .plan .price small { font-size: 14px; color: var(--text-dim); font-weight: 600; }
+      .plan ul { list-style: none; margin: 16px 0 22px; }
+      .plan li { padding: 7px 0 7px 26px; position: relative; color: var(--text-dim); }
+      .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--accent-2); font-weight: 800; }
+      .plan .btn { margin-top: auto; text-align: center; }
+
+      /* Aviso */
+      .warn {
+        background: rgba(241, 92, 63, 0.08);
+        border: 1px solid rgba(241, 92, 63, 0.35);
+        border-radius: var(--radius);
+        padding: 22px 24px;
+      }
+      .warn h3 { color: #ff8a70; margin-bottom: 8px; }
+      .warn p { color: #f3c9c1; font-size: 14.5px; }
+
+      footer { padding: 40px 0 60px; color: var(--text-dim); font-size: 14px; }
+      footer a { font-weight: 700; }
+      .foot-row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <span class="tag">Open source · WhatsApp × eAgenda</span>
+        <h1>Atenda agendamentos no <span>WhatsApp da sua empresa</span> — sem pagar por conversa.</h1>
+        <p class="lead">
+          Um assistente que conecta o <strong>seu próprio número</strong> de WhatsApp ao eAgenda e
+          conversa com seus clientes para <strong>marcar, remarcar, cancelar, confirmar e lembrar</strong>
+          horários. Sem a tarifa por conversa da API Oficial da Meta.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/bryandevcardoso-bit/whatsapp-eagenda">Ver no GitHub</a>
+          <a class="btn" href="#servicos">Quero ajuda para instalar</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- PROBLEMA -->
+    <section id="problema">
+      <div class="wrap">
+        <h2>O problema hoje</h2>
+        <p class="sub">
+          As notificações e o atendimento por WhatsApp normalmente dependem da API Oficial da Meta —
+          e isso traz custo e limitações que crescem junto com o seu movimento.
+        </p>
+        <div class="grid cols-3">
+          <div class="card cost">
+            <div class="ico">💸</div>
+            <h3>Custo por conversa</h3>
+            <p>A API Oficial da Meta cobra por conversa/notificação. Quanto mais você agenda e lembra, mais paga.</p>
+          </div>
+          <div class="card">
+            <div class="ico">📵</div>
+            <h3>Número que não é o seu</h3>
+            <p>As mensagens saem por um número da plataforma. O cliente estranha um canal novo só para avisos.</p>
+          </div>
+          <div class="card">
+            <div class="ico">🤖</div>
+            <h3>Sem atendimento inteligente</h3>
+            <p>O número da plataforma não conduz uma conversa de agendamento de ponta a ponta.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLUÇÃO -->
+    <section id="solucao">
+      <div class="wrap">
+        <h2>A proposta</h2>
+        <p class="sub">
+          Um aplicativo desktop (Windows) que usa o <strong>WhatsApp Web do próprio número da empresa</strong>.
+          Um bot recebe as mensagens, entende quando é sobre agendamento e resolve tudo pela API do eAgenda —
+          opcionalmente com IA para deixar a conversa natural.
+        </p>
+        <div class="grid cols-3">
+          <div class="card"><div class="ico">📅</div><h3>Agenda de verdade</h3><p>Consulta horários, agenda, remarca, cancela e confirma direto no eAgenda.</p></div>
+          <div class="card"><div class="ico">🧠</div><h3>IA opcional</h3><p>Com uma chave da OpenAI, o bot entende linguagem natural e até áudios. Sem ela, funciona por menu.</p></div>
+          <div class="card"><div class="ico">🔔</div><h3>Lembretes</h3><p>Envia lembretes e pedidos de confirmação automáticos pelo seu número.</p></div>
+          <div class="card"><div class="ico">🎧</div><h3>Entende áudio</h3><p>Transcreve mensagens de voz do cliente (com IA) e responde normalmente.</p></div>
+          <div class="card"><div class="ico">🔒</div><h3>Seus dados, sua máquina</h3><p>Token e chaves ficam criptografados localmente. Nada de servidor de terceiros obrigatório.</p></div>
+          <div class="card"><div class="ico">💬</div><h3>Formatado pro WhatsApp</h3><p>Mensagens claras, com links de recibo e o número real do cliente.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section id="como">
+      <div class="wrap">
+        <h2>Como funciona</h2>
+        <p class="sub">Em poucos minutos, no seu computador.</p>
+        <div class="steps">
+          <div class="step"><div class="n"></div><div><h3>Abra o app e leia o QR Code</h3><p>Conecta ao WhatsApp Web do número da sua empresa — a sessão fica salva.</p></div></div>
+          <div class="step"><div class="n"></div><div><h3>Informe o token do eAgenda</h3><p>E, se quiser IA, uma chave da OpenAI (opcional).</p></div></div>
+          <div class="step"><div class="n"></div><div><h3>Ligue o atendimento automático</h3><p>Pronto: o bot passa a responder e a agendar pelo seu número.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVIÇOS -->
+    <section id="servicos">
+      <div class="wrap">
+        <h2>Use grátis ou contrate ajuda</h2>
+        <p class="sub">
+          O projeto é <strong>open source</strong> — você pode baixar, instalar e usar por sua conta,
+          sem custo. Se preferir não se preocupar com a parte técnica, é possível contratar serviços.
+        </p>
+        <div class="grid cols-2">
+          <div class="plan">
+            <h3>Por conta própria</h3>
+            <div class="price">Grátis <small>· open source</small></div>
+            <ul>
+              <li>Código completo no GitHub</li>
+              <li>Você instala e configura</li>
+              <li>Roda na sua máquina, com seu número</li>
+              <li>Sem mensalidade</li>
+            </ul>
+            <a class="btn" href="https://github.com/bryandevcardoso-bit/whatsapp-eagenda">Baixar no GitHub</a>
+          </div>
+          <div class="plan featured">
+            <h3>Com o desenvolvedor</h3>
+            <div class="price">Sob orçamento</div>
+            <ul>
+              <li>Instalação e configuração assistida</li>
+              <li>Hospedagem/execução gerenciada (deixar rodando 24/7)</li>
+              <li>Ajustes e customizações sob medida</li>
+              <li>Suporte para o seu caso</li>
+            </ul>
+            <a class="btn primary" href="mailto:SEU-EMAIL@EXEMPLO.COM?subject=Ajuda%20com%20o%20Assistente%20WhatsApp%20x%20eAgenda">Entrar em contato</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AVISO -->
+    <section id="aviso">
+      <div class="wrap">
+        <div class="warn">
+          <h3>⚠️ Aviso importante — leia antes de usar</h3>
+          <p>
+            Esta solução automatiza o <strong>WhatsApp Web</strong>, o que <strong>viola os Termos de
+            Serviço da Meta</strong> e pode levar ao <strong>banimento do número</strong>. É um projeto
+            <strong>educacional</strong> e <strong>open source</strong>, sem vínculo comercial com o eAgenda,
+            sem suporte oficial e sem incentivo de uso. Quem optar por utilizá-lo o faz por sua própria
+            conta e risco. Recomenda-se testar com um número descartável.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap foot-row">
+        <div>Projeto open source · Licença AGPL-3.0</div>
+        <div>
+          <a href="https://github.com/bryandevcardoso-bit/whatsapp-eagenda">Repositório no GitHub</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
