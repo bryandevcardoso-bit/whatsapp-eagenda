@@ -15,7 +15,9 @@ asarUnpack:
 win:
   target:
     - nsis
-  artifactName: ${productName}-${version}-setup.${ext}
+  # Nome FIXO (sem versão/espaços) para a URL de download ser estável:
+  # /releases/latest/download/whatsapp-eagenda-Setup.exe
+  artifactName: whatsapp-eagenda-Setup.${ext}
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
