@@ -93,7 +93,7 @@ export class WhatsAppService extends EventEmitter {
       webVersionCache: {
         type: 'remote',
         remotePath:
-          'https://raw.githubusercontent.com/wppconnect-team/wa-version/main/html/2.3000.1042963064-alpha.html'
+          'https://raw.githubusercontent.com/wppconnect-team/wa-version/main/html/2.3000.1044344916-alpha.html'
       },
       puppeteer: {
         headless: true,
@@ -258,14 +258,22 @@ export class WhatsAppService extends EventEmitter {
     const { minMs, maxMs } = this.opts.humanization()
     const delay = this.pickDelay(out, minMs, maxMs)
     try {
-      const chat = await this.client.getChatById(to)
-      await chat.sendStateTyping()
+      // "Digitando..." é cosmético e pode falhar em algumas versões do WhatsApp
+      // Web — nunca deve impedir o envio de fato.
+      try {
+        const chat = await this.client.getChatById(to)
+        await chat.sendStateTyping()
+      } catch {
+        /* ignora: seguimos direto para o envio */
+      }
       await this.sleep(delay)
       await this.client.sendMessage(to, out)
       const contactName = to.split('@')[0]
       logger.chat('out', contactName, out)
     } catch (err) {
-      logger.error('wa', `Falha ao enviar mensagem: ${(err as Error).message}`)
+      const e = err as Error
+      logger.error('wa', `Falha ao enviar mensagem: ${e.message || String(err)}`)
+      if (e.stack) logger.error('wa', e.stack.split('\n').slice(0, 3).join(' | '))
     }
   }
 
