@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { SafeBotConfig, SaveConfigInput, TestResult } from '@shared/ipc'
+import { AI_PROVIDERS, type SafeBotConfig, type SaveConfigInput, type TestResult } from '@shared/ipc'
 
 interface Props {
   config: SafeBotConfig
@@ -27,9 +27,11 @@ export function Settings({ config, onSaved }: Props): JSX.Element {
     const payload: SaveConfigInput = {
       platform: form.platform,
       eagendaBaseUrlOverride: form.eagendaBaseUrlOverride,
+      aiProvider: form.aiProvider,
       openaiModel: form.openaiModel,
       greetingMessage: form.greetingMessage,
       fallbackMessage: form.fallbackMessage,
+      aiInstructions: form.aiInstructions,
       humanHandoffKeyword: form.humanHandoffKeyword,
       officeHoursOnly: form.officeHoursOnly,
       minReplyDelayMs: Number(form.minReplyDelayMs),
@@ -106,17 +108,38 @@ export function Settings({ config, onSaved }: Props): JSX.Element {
 
       <div className="section-title">Inteligência artificial (opcional)</div>
       <div className="field">
+        <label>Provedor de IA</label>
+        <select
+          value={form.aiProvider}
+          onChange={(e) => {
+            // Ao trocar de provedor, zera o modelo para usar o padrão do novo provedor.
+            setForm((f) => ({
+              ...f,
+              aiProvider: e.target.value as SafeBotConfig['aiProvider'],
+              openaiModel: ''
+            }))
+          }}
+        >
+          <option value="groq">Groq (grátis)</option>
+          <option value="openai">OpenAI (pago)</option>
+        </select>
+        <p className="hint" style={{ marginTop: 6 }}>
+          {AI_PROVIDERS[form.aiProvider].costNote}{' '}
+          <a href={AI_PROVIDERS[form.aiProvider].keyUrl} target="_blank" rel="noreferrer">
+            Pegar chave
+          </a>
+        </p>
+      </div>
+      <div className="field">
         <label>
-          Chave da OpenAI{' '}
+          Chave da IA{' '}
           <span className={`badge ${config.openaiApiKeySet ? 'set' : ''}`}>
             {config.openaiApiKeySet ? `salva · ${config.openaiApiKeyMasked}` : 'sem IA (modo menu)'}
           </span>
         </label>
         <input
           type="password"
-          placeholder={
-            config.openaiApiKeySet ? 'Deixe em branco para manter' : 'sk-... (opcional)'
-          }
+          placeholder={config.openaiApiKeySet ? 'Deixe em branco para manter' : 'Cole a chave (opcional)'}
           value={openaiApiKey}
           onChange={(e) => setOpenaiApiKey(e.target.value)}
         />
@@ -126,8 +149,30 @@ export function Settings({ config, onSaved }: Props): JSX.Element {
         </p>
       </div>
       <div className="field">
-        <label>Modelo</label>
-        <input value={form.openaiModel} onChange={(e) => set('openaiModel', e.target.value)} />
+        <label>Modelo (opcional)</label>
+        <input
+          placeholder={AI_PROVIDERS[form.aiProvider].defaultChatModel}
+          value={form.openaiModel}
+          onChange={(e) => set('openaiModel', e.target.value)}
+        />
+      </div>
+      <div className="field">
+        <label>Instruções / contexto do negócio (só no modo IA)</label>
+        <textarea
+          rows={6}
+          placeholder={
+            'Descreva o negócio e regras para a IA seguir. Ex.:\n' +
+            '- Somos a Clínica X, atendemos de seg a sex.\n' +
+            '- Em caso de dúvida sobre convênio: responda que não atendemos por convênio.\n' +
+            '- Ao sugerir horário, prefira os da manhã.'
+          }
+          value={form.aiInstructions}
+          onChange={(e) => set('aiInstructions', e.target.value)}
+        />
+        <p className="hint" style={{ marginTop: 6 }}>
+          Essas instruções são enviadas à IA junto de cada conversa. Use para dar contexto do
+          negócio e respostas para casos específicos.
+        </p>
       </div>
 
       <div className="section-title">Comportamento do bot</div>

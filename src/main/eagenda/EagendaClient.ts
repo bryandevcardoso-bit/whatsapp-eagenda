@@ -291,8 +291,12 @@ export class EagendaClient {
         detail: `Conectado (${this.baseUrl}) · ${cals.count} agenda(s) disponível(is).`
       }
     } catch (err) {
-      const detail = (err as Error).message
+      let detail = (err as Error).message
       logger.error('eagenda', `Teste de conexão falhou: ${detail}`)
+      if (detail.includes('401')) {
+        detail =
+          'Token inválido ou não aceito. Verifique se o token e a PLATAFORMA selecionada correspondem (o token vem da área de Integrações da plataforma certa).'
+      }
       return { ok: false, detail }
     }
   }

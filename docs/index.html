@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="logo.png" />
     <title>Assistente de Agendamentos — WhatsApp × eAgenda</title>
     <meta
       name="description"
@@ -53,6 +54,14 @@
         display: grid; place-items: center;
       }
       .logo .mark svg { width: 18px; height: 18px; }
+      .logo .mark-img {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        object-fit: contain;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(16, 26, 32, 0.15);
+      }
       nav .links { display: flex; align-items: center; gap: 8px; }
 
       .btn {
@@ -182,7 +191,7 @@
     <nav>
       <div class="wrap row">
         <div class="logo">
-          <span class="mark"><i data-lucide="calendar-check"></i></span>
+          <img class="mark-img" src="logo.png" alt="Logo" />
           Assistente · WhatsApp × eAgenda
         </div>
         <div class="links">

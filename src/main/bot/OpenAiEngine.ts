@@ -11,22 +11,36 @@ const MAX_HISTORY = 24
  * As ferramentas de agendamento (BotTools) são expostas ao modelo, que decide
  * quando consultar horários, agendar, cancelar, etc.
  */
+export interface OpenAiEngineOptions {
+  apiKey: string
+  model: string
+  /** undefined = endpoint padrão da OpenAI; definido = provedor compatível (ex.: Groq). */
+  baseURL?: string
+  /** Modelo de transcrição (whisper-1 na OpenAI, whisper-large-v3 no Groq). */
+  transcriptionModel: string
+}
+
+/**
+ * Motor de IA compatível com a API da OpenAI. Serve tanto a OpenAI quanto
+ * provedores compatíveis (Groq) — muda só a baseURL e os modelos.
+ */
 export class OpenAiEngine {
   private client: OpenAI
+  private readonly model: string
+  private readonly transcriptionModel: string
 
-  constructor(
-    apiKey: string,
-    private readonly model: string
-  ) {
-    this.client = new OpenAI({ apiKey })
+  constructor(opts: OpenAiEngineOptions) {
+    this.model = opts.model
+    this.transcriptionModel = opts.transcriptionModel
+    this.client = new OpenAI({ apiKey: opts.apiKey, baseURL: opts.baseURL })
   }
 
-  /** Transcreve um áudio (voz do WhatsApp) para texto com o Whisper. */
+  /** Transcreve um áudio (voz do WhatsApp) para texto (Whisper). */
   async transcribe(base64: string, mimetype: string): Promise<string> {
     const buf = Buffer.from(base64, 'base64')
     const ext = mimetype.includes('ogg') ? 'ogg' : mimetype.includes('mp4') || mimetype.includes('mpeg') ? 'mp3' : 'wav'
     const file = await toFile(buf, `audio.${ext}`, { type: mimetype })
-    const res = await this.client.audio.transcriptions.create({ file, model: 'whisper-1' })
+    const res = await this.client.audio.transcriptions.create({ file, model: this.transcriptionModel })
     return res.text.trim()
   }
 

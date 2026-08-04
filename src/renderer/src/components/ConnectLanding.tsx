@@ -1,4 +1,5 @@
 import type { WaStatus } from '@shared/ipc'
+import logo from '../assets/logo.png'
 
 interface Props {
   busy: boolean
@@ -29,7 +30,7 @@ export function ConnectLanding({ busy, status, onConnect, onOpenSettings }: Prop
   return (
     <div className="landing">
       <div className="landing-card">
-        <div className="welcome-logo">💬</div>
+        <img className="welcome-logo brand-img" src={logo} alt="Logo" />
         <h1>Assistente de Agendamentos</h1>
 
         {isInitializing && (

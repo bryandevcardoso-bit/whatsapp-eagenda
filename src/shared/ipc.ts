@@ -45,22 +45,64 @@ export interface WaStatus {
  *  só muda a URL base. */
 export type EagendaPlatform = 'minhaagendavirtual' | 'eagenda' | 'eagendas' | 'homolog'
 
+/** Provedores de IA. Todos usam o SDK da OpenAI; os compatíveis (Groq) só mudam
+ *  a baseURL e os modelos. */
+export type AiProvider = 'groq' | 'openai'
+
+export interface AiProviderInfo {
+  id: AiProvider
+  label: string
+  baseURL?: string // undefined = endpoint padrão da OpenAI
+  defaultChatModel: string
+  transcriptionModel: string
+  keyUrl: string
+  costNote: string
+}
+
+export const AI_PROVIDERS: Record<AiProvider, AiProviderInfo> = {
+  groq: {
+    id: 'groq',
+    label: 'Groq (grátis)',
+    baseURL: 'https://api.groq.com/openai/v1',
+    defaultChatModel: 'llama-3.3-70b-versatile',
+    transcriptionModel: 'whisper-large-v3',
+    keyUrl: 'https://console.groq.com/keys',
+    costNote: 'Uso gratuito, com limites de requisições por minuto e por dia.'
+  },
+  openai: {
+    id: 'openai',
+    label: 'OpenAI',
+    baseURL: undefined,
+    defaultChatModel: 'gpt-4o-mini',
+    transcriptionModel: 'whisper-1',
+    keyUrl: 'https://platform.openai.com/api-keys',
+    costNote: 'Serviço pago, cobrado por uso.'
+  }
+}
+
+export function providerInfo(id: AiProvider): AiProviderInfo {
+  return AI_PROVIDERS[id] ?? AI_PROVIDERS.groq
+}
+
 export interface BotConfig {
   eagendaToken: string          // token da API (enviado como Bearer)
   platform: EagendaPlatform
   eagendaBaseUrlOverride?: string
-  openaiApiKey: string          // opcional; vazio = modo menu determinístico
-  openaiModel: string
+  aiProvider: AiProvider        // provedor de IA (padrão: groq)
+  openaiApiKey: string          // chave da IA (do provedor escolhido); vazio = modo menu
+  openaiModel: string           // modelo de chat; vazio = padrão do provedor
   // Comportamento do bot
   botEnabled: boolean
   greetingMessage: string
   fallbackMessage: string
+  aiInstructions: string        // contexto/instruções do negócio p/ a IA (só modo IA)
   humanHandoffKeyword: string   // palavra que faz o bot silenciar e chamar um humano
   officeHoursOnly: boolean
   minReplyDelayMs: number       // humanização: atraso mínimo antes de responder
   maxReplyDelayMs: number       // humanização: atraso máximo
   reminderPollMinutes: number   // frequência do polling de lembretes
   termsAccepted: boolean        // se o usuário já aceitou os termos (1ª execução)
+  onboardingDone: boolean       // se o usuário concluiu o assistente de configuração
 }
 
 /** Config segura para enviar ao renderer: segredos vêm mascarados. */

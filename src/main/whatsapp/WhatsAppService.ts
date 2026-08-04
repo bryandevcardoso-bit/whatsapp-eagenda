@@ -178,6 +178,13 @@ export class WhatsAppService extends EventEmitter {
     if (msg.from === 'status@broadcast') return
     const isGroup = msg.from.endsWith('@g.us')
 
+    // Classifica o tipo e IGNORA mensagens de sistema/protocolo do WhatsApp
+    // (ex.: e2e_notification, notificações de grupo, chamadas, ciphertext,
+    // mensagens apagadas). Elas não são conversa e não devem gerar resposta.
+    const type = String(msg.type)
+    const kind = classifyMessage(type)
+    if (kind === 'ignore') return
+
     // ATENÇÃO: `msg.from` é o ID do chat. Com o novo sistema de LID do WhatsApp,
     // esse ID (e às vezes `contact.number`) NÃO é o telefone real, e sim um
     // identificador opaco. Resolvemos o telefone tentando, em ordem:
@@ -205,12 +212,7 @@ export class WhatsAppService extends EventEmitter {
       /* mantém o default */
     }
 
-    // Classifica o conteúdo: texto, áudio (voz/arquivo de áudio) ou outro.
-    const type = String(msg.type)
-    const kind: IncomingMessage['kind'] =
-      type === 'ptt' || type === 'audio' ? 'audio' : type === 'chat' ? 'text' : 'other'
-
-    const logBody = msg.body || (kind === 'audio' ? '[áudio]' : kind === 'other' ? `[${type}]` : '')
+    const logBody = msg.body || (kind === 'audio' ? '[áudio]' : `[${type}]`)
     logger.chat('in', contactName, logBody)
 
     if (isGroup) return
@@ -335,6 +337,24 @@ export class WhatsAppService extends EventEmitter {
  * couber, devolve o primeiro não-vazio (que a validação do eAgenda ainda pode
  * recusar, mas aí o diagnóstico já foi registrado).
  */
+/**
+ * Classifica a mensagem pelo tipo do whatsapp-web.js.
+ * - 'text'  : mensagem de texto ('chat')
+ * - 'audio' : voz/áudio ('ptt' | 'audio') -> transcrição
+ * - 'other' : mídia real (imagem/vídeo/documento/figurinha) -> "só texto"
+ * - 'ignore': notificações de sistema/protocolo -> não responder
+ */
+function classifyMessage(type: string): 'text' | 'audio' | 'other' | 'ignore' {
+  if (type === 'chat') return 'text'
+  if (type === 'ptt' || type === 'audio') return 'audio'
+  if (type === 'image' || type === 'video' || type === 'document' || type === 'sticker') {
+    return 'other'
+  }
+  // e2e_notification, notification_template, gp2, group_notification, call_log,
+  // ciphertext, revoked, location, vcard, etc. -> não é conversa.
+  return 'ignore'
+}
+
 function pickPhone(candidates: Array<string | null | undefined>): string {
   const cleaned = candidates.map((c) => (c ?? '').replace(/\D/g, '')).filter(Boolean)
   const phoneLike = cleaned.find((d) => d.length >= 10 && d.length <= 13)

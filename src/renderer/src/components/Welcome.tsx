@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import logo from '../assets/logo.png'
 
 interface Props {
   onAccept: () => void
@@ -11,7 +12,7 @@ export function Welcome({ onAccept, busy }: Props): JSX.Element {
   return (
     <div className="welcome">
       <div className="welcome-card">
-        <div className="welcome-logo">💬</div>
+        <img className="welcome-logo brand-img" src={logo} alt="Logo" />
         <h1>Bem-vindo ao Assistente de Agendamentos</h1>
         <p className="sub">
           Conecte o WhatsApp da sua empresa ao eAgenda e deixe um assistente cuidar dos

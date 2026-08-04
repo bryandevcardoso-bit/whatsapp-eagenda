@@ -1,5 +1,6 @@
 import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
+import { existsSync } from 'fs'
 import { ConfigStore } from './config/ConfigStore'
 import { WhatsAppService } from './whatsapp/WhatsAppService'
 import { EagendaClient } from './eagenda/EagendaClient'
@@ -33,6 +34,8 @@ whatsapp.on('qr', (dataUrl) => send(IpcEvent.waQr, dataUrl))
 logger.on('entry', (entry) => send(IpcEvent.logEntry, entry))
 
 function createWindow(): void {
+  // Ícone da janela/taskbar em dev (no app empacotado, o ícone vem do .exe).
+  const iconPath = join(__dirname, '../../build/icon.png')
   mainWindow = new BrowserWindow({
     width: 1080,
     height: 760,
@@ -41,6 +44,7 @@ function createWindow(): void {
     show: false,
     autoHideMenuBar: true,
     title: 'eAgenda WhatsApp Bot',
+    ...(existsSync(iconPath) ? { icon: iconPath } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,

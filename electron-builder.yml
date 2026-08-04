@@ -15,6 +15,8 @@ asarUnpack:
 win:
   target:
     - nsis
+  # Ícone do executável/app (gerado por scripts/make-icon.mjs a partir do PNG).
+  icon: build/icon.ico
   # Nome FIXO (sem versão/espaços) para a URL de download ser estável:
   # /releases/latest/download/whatsapp-eagenda-Setup.exe
   artifactName: whatsapp-eagenda-Setup.${ext}
@@ -22,3 +24,6 @@ nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   perMachine: false
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico

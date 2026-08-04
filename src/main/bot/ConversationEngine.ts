@@ -4,6 +4,7 @@ import { EagendaClient } from '../eagenda/EagendaClient'
 import { BotTools, type ToolContext } from './tools'
 import { MenuEngine } from './MenuEngine'
 import { OpenAiEngine } from './OpenAiEngine'
+import { providerInfo, type AiProvider, type AiProviderInfo } from './aiProviders'
 import { SessionStore, type Session } from './session'
 import { normalizePhone, phoneFromText, phoneFromWhatsApp } from './phone'
 import { logger } from '../logger'
@@ -32,6 +33,7 @@ export class ConversationEngine {
       cfg.eagendaToken,
       cfg.platform,
       cfg.eagendaBaseUrlOverride,
+      cfg.aiProvider,
       cfg.openaiApiKey,
       cfg.openaiModel
     ].join('|')
@@ -41,10 +43,20 @@ export class ConversationEngine {
     this.client = new EagendaClient(cfg)
     this.tools = new BotTools(this.client)
     this.menu = new MenuEngine(this.client, () => this.tools.getCalendars())
+
+    const info = providerInfo(cfg.aiProvider)
     this.ai = cfg.openaiApiKey
-      ? new OpenAiEngine(cfg.openaiApiKey, cfg.openaiModel || 'gpt-4o-mini')
+      ? new OpenAiEngine({
+          apiKey: cfg.openaiApiKey,
+          model: resolveChatModel(cfg.aiProvider, cfg.openaiModel, info),
+          baseURL: info.baseURL,
+          transcriptionModel: info.transcriptionModel
+        })
       : null
-    logger.info('bot', `Motor de conversa pronto (modo ${this.ai ? 'IA' : 'menu'}).`)
+    logger.info(
+      'bot',
+      `Motor de conversa pronto (modo ${this.ai ? `IA · ${info.label}` : 'menu'}).`
+    )
   }
 
   async handle(msg: IncomingMessage): Promise<string | null> {
@@ -143,7 +155,30 @@ export class ConversationEngine {
   private companyHint(cfg: BotConfig): string {
     // Dá ao modelo o tom desejado; os detalhes (agendas/horários) ele obtém
     // pelas ferramentas.
-    return `Contexto: você atende pelo WhatsApp oficial da empresa. Mensagem de saudação preferida: "${cfg.greetingMessage}".`
+    const parts = [
+      `Contexto: você atende pelo WhatsApp oficial da empresa. Mensagem de saudação preferida: "${cfg.greetingMessage}".`
+    ]
+    if (cfg.aiInstructions?.trim()) {
+      parts.push(
+        `Instruções específicas da empresa (siga-as à risca, respeitando as regras acima):\n${cfg.aiInstructions.trim()}`
+      )
+    }
+    return parts.join('\n')
   }
+}
+
+/**
+ * Escolhe o modelo de chat do provedor. Se o modelo salvo claramente pertence a
+ * OUTRO provedor (ex.: 'gpt-4o-mini' salvo mas provedor = Groq), ignora e usa o
+ * padrão do provedor atual — evita mandar modelo inexistente e tomar 404.
+ */
+function resolveChatModel(provider: AiProvider, stored: string, info: AiProviderInfo): string {
+  const m = (stored || '').trim()
+  if (!m) return info.defaultChatModel
+  const looksOpenAi = /^(gpt-|o1|o3|chatgpt|text-|davinci)/i.test(m)
+  const looksOpenModel = /(llama|mixtral|gemma|qwen|deepseek)/i.test(m)
+  if (provider === 'groq' && looksOpenAi) return info.defaultChatModel
+  if (provider === 'openai' && looksOpenModel) return info.defaultChatModel
+  return m
 }
 

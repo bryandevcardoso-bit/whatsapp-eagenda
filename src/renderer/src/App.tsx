@@ -6,6 +6,9 @@ import { Settings } from './components/Settings'
 import { LiveLog } from './components/LiveLog'
 import { Welcome } from './components/Welcome'
 import { ConnectLanding } from './components/ConnectLanding'
+import { Onboarding } from './components/Onboarding'
+import type { SaveConfigInput } from '@shared/ipc'
+import logo from './assets/logo.png'
 
 type Tab = 'log' | 'settings'
 
@@ -74,6 +77,18 @@ export default function App(): JSX.Element {
     setTab('settings')
   }, [])
 
+  // Salva um patch de config e atualiza o estado local (usado pelo onboarding).
+  const saveConfig = useCallback(async (patch: SaveConfigInput) => {
+    const saved = await window.api.saveConfig(patch)
+    setConfig(saved)
+    return saved
+  }, [])
+
+  // Fim do onboarding: vai direto para o app principal (WhatsApp já conectado).
+  const finishOnboarding = useCallback(() => {
+    setShowLanding(false)
+  }, [])
+
   // Assim que a conexão for concluída, sai da landing para o painel principal.
   useEffect(() => {
     if (status.state === 'connected' && showLanding) {
@@ -87,6 +102,20 @@ export default function App(): JSX.Element {
 
   if (!config.termsAccepted) {
     return <Welcome onAccept={acceptTerms} busy={busy} />
+  }
+
+  if (!config.onboardingDone) {
+    return (
+      <Onboarding
+        config={config}
+        status={status}
+        busy={busy}
+        onConnect={connectFromLanding}
+        save={saveConfig}
+        testEagenda={() => window.api.testEagenda()}
+        onFinish={finishOnboarding}
+      />
+    )
   }
 
   if (showLanding) {
@@ -104,7 +133,7 @@ export default function App(): JSX.Element {
     <div className="app">
       <div className="shell">
         <header className="topbar">
-          <div className="brand-badge">💬</div>
+          <img className="brand-badge brand-img" src={logo} alt="Logo" />
           <div>
             <div className="title">Assistente de Agendamentos</div>
             <div className="subtitle">WhatsApp × eAgenda</div>

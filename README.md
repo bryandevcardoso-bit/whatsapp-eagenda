@@ -1,4 +1,8 @@
-# eAgenda WhatsApp Bot
+<p align="center">
+  <img src="docs/logo.png" width="120" alt="Logo" />
+</p>
+
+<h1 align="center">eAgenda WhatsApp Bot</h1>
 
 Aplicativo desktop (Windows) que conecta o **próprio número de WhatsApp** de uma
 empresa ao **eAgenda**, permitindo que um bot receba mensagens, entenda pedidos
